@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aprender Fácil</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+    body{background:linear-gradient(160deg,#4f46e5,#06b6d4);min-height:100vh;color:#111;padding:14px}
+    .app{max-width:430px;margin:auto;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 15px 35px rgba(0,0,0,.25)}
+    header{background:#111827;color:white;padding:22px;text-align:center}
+    header h1{font-size:26px;margin-bottom:6px}
+    header p{font-size:14px;color:#d1d5db}
+    .tabs{display:flex;background:#f3f4f6;border-bottom:1px solid #ddd}
+    .tabs button{flex:1;border:0;padding:13px 6px;background:transparent;font-weight:bold;color:#374151}
+    .tabs button.active{background:#22c55e;color:white}
+    section{display:none;padding:18px}
+    section.active{display:block}
+    .card{background:#f9fafb;border-radius:18px;padding:16px;margin-bottom:14px;border:1px solid #e5e7eb}
+    .card h2{font-size:20px;margin-bottom:8px;color:#111827}
+    .card p,.card li{font-size:15px;line-height:1.5;color:#374151}
+    ul{padding-left:20px;margin-top:8px}
+    .btn{width:100%;padding:14px;border:0;border-radius:16px;background:#2563eb;color:#fff;font-size:16px;font-weight:bold;margin-top:10px}
+    .btn.green{background:#16a34a}.btn.orange{background:#f97316}.btn.red{background:#dc2626}
+    .question{font-weight:bold;margin-bottom:12px;font-size:18px}
+    .option{display:block;width:100%;text-align:left;padding:13px;margin:8px 0;border-radius:14px;border:1px solid #d1d5db;background:white;font-size:15px}
+    .option.correct{background:#bbf7d0;border-color:#22c55e}.option.wrong{background:#fecaca;border-color:#ef4444}
+    .score{font-size:28px;font-weight:bold;text-align:center;color:#16a34a;margin:10px 0}
+    footer{text-align:center;background:#f3f4f6;padding:13px;font-size:12px;color:#6b7280}
+    .badge{display:inline-block;background:#facc15;color:#111;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:bold;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>📚 Aprender Fácil</h1>
+      <p>App educativo para estudar no celular</p>
+      <span class="badge">Compatível com Android</span>
+    </header>
+
+    <nav class="tabs">
+      <button class="active" onclick="abrir('inicio', this)">Início</button>
+      <button onclick="abrir('licoes', this)">Lições</button>
+      <button onclick="abrir('quiz', this)">Quiz</button>
+    </nav>
+
+    <section id="inicio" class="active">
+      <div class="card">
+        <h2>Bem-vindo!</h2>
+        <p>Este app ajuda crianças e estudantes a aprender português, matemática e conhecimentos gerais de forma simples.</p>
+      </div>
+      <div class="card">
+        <h2>Como usar</h2>
+        <ul>
+          <li>Leia as lições.</li>
+          <li>Responda o quiz.</li>
+          <li>Veja sua pontuação no final.</li>
+        </ul>
+      </div>
+      <button class="btn green" onclick="irParaLicoes()">Começar Estudo</button>
+    </section>
+
+    <section id="licoes">
+      <div class="card">
+        <h2>Português</h2>
+        <p>As vogais são: A, E, I, O, U. Elas aparecem em quase todas as palavras.</p>
+      </div>
+      <div class="card">
+        <h2>Matemática</h2>
+        <p>Somar é juntar quantidades. Exemplo: 2 + 3 = 5.</p>
+      </div>
+      <div class="card">
+        <h2>Ciências</h2>
+        <p>As plantas precisam de água, luz do sol e ar para crescer.</p>
+      </div>
+      <button class="btn orange" onclick="irParaQuiz()">Fazer Quiz</button>
+    </section>
+
+    <section id="quiz">
+      <div class="card" id="quizBox">
+        <p class="question" id="pergunta"></p>
+        <div id="opcoes"></div>
+        <button class="btn" onclick="proximaPergunta()" id="nextBtn" style="display:none">Próxima</button>
+      </div>
+      <div class="card" id="resultado" style="display:none">
+        <h2>Resultado</h2>
+        <p class="score" id="pontuacao"></p>
+        <p id="mensagem"></p>
+        <button class="btn green" onclick="reiniciarQuiz()">Refazer Quiz</button>
+      </div>
+    </section>
+
+    <footer>Desenvolvido em HTML para Android • Aprender Fácil</footer>
+  </div>
+
+  <script>
+    const perguntas = [
+      {q:'Quais são as vogais?', o:['A, E, I, O, U','B, C, D, F','1, 2, 3, 4'], c:0},
+      {q:'Quanto é 2 + 3?', o:['4','5','6'], c:1},
+      {q:'O que a planta precisa para crescer?', o:['Água, sol e ar','Somente pedra','Somente areia'], c:0},
+      {q:'Qual palavra começa com a letra B?', o:['Casa','Bola','Dado'], c:1},
+      {q:'Quanto é 10 - 4?', o:['6','8','5'], c:0}
+    ];
+
+    let atual = 0;
+    let pontos = 0;
+    let respondeu = false;
+
+    function abrir(id, botao){
+      document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+      botao.classList.add('active');
+      if(id === 'quiz') mostrarPergunta();
+    }
+
+    function irParaLicoes(){document.querySelectorAll('.tabs button')[1].click()}
+    function irParaQuiz(){document.querySelectorAll('.tabs button')[2].click()}
+
+    function mostrarPergunta(){
+      document.getElementById('resultado').style.display='none';
+      document.getElementById('quizBox').style.display='block';
+      respondeu = false;
+      document.getElementById('nextBtn').style.display='none';
+      const p = perguntas[atual];
+      document.getElementById('pergunta').innerText = (atual+1)+'. '+p.q;
+      const opcoes = document.getElementById('opcoes');
+      opcoes.innerHTML = '';
+      p.o.forEach((texto, i)=>{
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.innerText = texto;
+        btn.onclick = ()=>responder(btn, i);
+        opcoes.appendChild(btn);
+      });
+    }
+
+    function responder(btn, i){
+      if(respondeu) return;
+      respondeu = true;
+      const correta = perguntas[atual].c;
+      const botoes = document.querySelectorAll('.option');
+      botoes[correta].classList.add('correct');
+      if(i !== correta){ btn.classList.add('wrong'); } else { pontos++; }
+      document.getElementById('nextBtn').style.display='block';
+    }
+
+    function proximaPergunta(){
+      atual++;
+      if(atual < perguntas.length){ mostrarPergunta(); }
+      else { mostrarResultado(); }
+    }
+
+    function mostrarResultado(){
+      document.getElementById('quizBox').style.display='none';
+      document.getElementById('resultado').style.display='block';
+      document.getElementById('pontuacao').innerText = pontos + ' / ' + perguntas.length;
+      document.getElementById('mensagem').innerText = pontos >= 4 ? 'Parabéns! Você foi muito bem!' : 'Continue estudando, você consegue melhorar!';
+    }
+
+    function reiniciarQuiz(){
+      atual = 0; pontos = 0; mostrarPergunta();
+    }
+  </script>
+</body>
+</html>
